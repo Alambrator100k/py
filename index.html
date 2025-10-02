@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>محرر أكواد بايثون (مع دعم Replit)</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background: #111; 
+      color: #fff; 
+      display: flex; 
+      flex-direction: column;
+      height: 100vh; 
+      margin: 0; 
+      overflow: hidden;
+    }
+    
+    #container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      flex-direction: row;
+    }
+    
+    #sidebar {
+      width: 250px;
+      background: #1a1a1a; 
+      padding: 10px; 
+      border-left: 2px solid #333; 
+      overflow-y: auto; 
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    #sidebar-toggle {
+      display: none;
+      background: #0ff;
+      border: none;
+      color: #000;
+      padding: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      width: 100%;
+    }
+    
+    #sidebar h2 { 
+      font-size: 16px; 
+      color: #0ff; 
+      border-bottom: 1px solid #444; 
+      padding-bottom: 4px;
+      margin-top: 0;
+    }
+    
+    #libsList { 
+      background: #000; 
+      border: 1px solid #333; 
+      border-radius: 6px; 
+      padding: 8px; 
+      margin: 10px 0; 
+      font-family: monospace; 
+      font-size: 13px; 
+      max-height: 200px; 
+      overflow: auto; 
+      white-space: pre-wrap;
+      flex-shrink: 0;
+    }
+    
+    #main { 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      padding: 10px; 
+      overflow: hidden;
+      min-width: 0;
+    }
+    
+    h1 { 
+      margin: 5px 0 10px; 
+      text-align: center; 
+      color: #0ff;
+      font-size: 20px;
+    }
+    
+    #editor-container {
+      flex: 1;
+      border: 1px solid #444; 
+      border-radius: 6px; 
+      margin-bottom: 10px; 
+      overflow: hidden;
+    }
+    
+    .CodeMirror {
+      height: 100% !important;
+      font-size: 14px;
+    }
+    
+    #output { 
+      background: #000; 
+      border: 1px solid #333; 
+      border-radius: 6px; 
+      padding: 8px; 
+      font-family: monospace; 
+      font-size: 13px; 
+      color: #0f0; 
+      min-height: 120px; 
+      overflow: auto; 
+      white-space: pre-wrap;
+    }
+    
+    .sidebar-buttons {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    
+    button, label.upload-btn {
+      background: #0ff; 
+      padding: 7px 14px; 
+      margin: 5px 0; 
+      display: block; 
+      width: 100%; 
+      border: none; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: bold; 
+      transition: 0.3s; 
+      text-align: center;
+      color: #000;
+    }
+    
+    button:hover, label.upload-btn:hover { 
+      background: #09f; 
+      color: #fff;
+    }
+    
+    input[type="file"] { 
+      display: none;
+    }
+    
+    /* تصميم متجاوب للشاشات الصغيرة */
+    @media (max-width: 768px) {
+      #container {
+        flex-direction: column;
+      }
+      
+      #sidebar {
+        width: 100%;
+        max-height: 40vh;
+        border-left: none;
+        border-bottom: 2px solid #333;
+        order: 2;
+      }
+      
+      #sidebar.collapsed {
+        max-height: 40px;
+        overflow: hidden;
+      }
+      
+      #sidebar-toggle {
+        display: block;
+      }
+      
+      #main {
+        order: 1;
+        padding: 5px;
+      }
+      
+      h1 {
+        font-size: 18px;
+      }
+      
+      button, label.upload-btn {
+        padding: 10px;
+        font-size: 14px;
+      }
+      
+      .sidebar-buttons {
+        display: none;
+      }
+      
+      #sidebar.collapsed .sidebar-buttons {
+        display: none;
+      }
+      
+      #sidebar:not(.collapsed) .sidebar-buttons {
+        display: flex;
+      }
+      
+      #libsList {
+        display: none;
+      }
+      
+      #sidebar:not(.collapsed) #libsList {
+        display: block;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      #sidebar:not(.collapsed) {
+        max-height: 50vh;
+      }
+      
+      #output {
+        font-size: 12px;
+        min-height: 100px;
+      }
+      
+      h1 {
+        font-size: 16px;
+      }
+      
+      .CodeMirror {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Container for Sidebar and Main -->
+  <div id="container">
+    <!-- Main Area -->
+    <div id="main">
+      <h1>🔹 محرر أكواد بايثون (مع دعم Replit) 🔹</h1>
+      <div id="editor-container">
+        <textarea id="editor"># اكتب كود بايثون هنا
+print("مرحباً بالعالم!")</textarea>
+      </div>
+      <h2>💻 المخرجات</h2>
+      <div id="output">⏳ جاري تحميل Pyodide...</div>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <button id="sidebar-toggle">☰ إظهار/إخفاء الأدوات</button>
+      
+      <div class="sidebar-buttons">
+        <h2>🛠️ الأدوات</h2>
+        <button onclick="runCode()">▶️ تشغيل الكود (محلي)</button>
+        <button onclick="installLibs()">📦 تحميل مكتبات</button>
+        <button onclick="copyCode()">📋 نسخ الكود</button>
+        <button onclick="downloadCode()">💾 تحميل الكود</button>
+        <label for="uploadFile" class="upload-btn">📂 رفع ملف</label>
+        <input type="file" id="uploadFile" accept=".py" onchange="uploadCode(event)">
+        <button onclick="shareCode()">🔗 مشاركة محلية</button>
+        <button onclick="shareOnline()">🌍 مشاركة أونلاين</button>
+        <button onclick="clearCode()">🗑️ مسح الكود</button>
+        <button onclick="runOnReplit()">🚀 تشغيل على Replit</button>
+      </div>
+
+      <h2>📦 المكتبات المستوردة</h2>
+      <div id="libsList">---</div>
+    </div>
+  </div>
+
+<script>
+  // إعداد CodeMirror
+  var editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
+    mode: "python", 
+    theme: "dracula", 
+    lineNumbers: true,
+    lineWrapping: true
+  });
+
+  // تحميل Pyodide
+  let pyodideReadyPromise = loadPyodide();
+
+  // استرجاع الكود من الرابط أو localStorage
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has("code")) {
+    editor.setValue(atob(urlParams.get("code")));
+  } else if(localStorage.getItem("pythonCode")) {
+    editor.setValue(localStorage.getItem("pythonCode"));
+  }
+
+  // إضافة وظيفة تبديل القائمة الجانبية للشاشات الصغيرة
+  document.getElementById('sidebar-toggle').addEventListener('click', function() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.toggle('collapsed');
+  });
+
+  // تعديل حجم المحرر عند تغيير حجم النافذة
+  window.addEventListener('resize', function() {
+    editor.refresh();
+  });
+
+  async function runCode() {
+    const code = editor.getValue();
+    document.getElementById("output").innerText = "⏳ جاري التشغيل...";
+    localStorage.setItem("pythonCode", code);
+
+    // كشف المكتبات
+    let libs = [];
+    const regex = /(?:from|import)\s+([a-zA-Z0-9_]+)/g;
+    let match;
+    while ((match = regex.exec(code)) !== null) {
+      libs.push(match[1]);
+    }
+    document.getElementById("libsList").innerText = libs.length ? libs.join("\n") : "لا توجد مكتبات.";
+
+    try {
+      let pyodide = await pyodideReadyPromise;
+      let result = await pyodide.runPythonAsync(code);
+      document.getElementById("output").innerText = result ?? "⚠️ لا يوجد مخرجات";
+    } catch (err) {
+      document.getElementById("output").innerText = "❌ خطأ:\n" + err;
+    }
+  }
+
+  async function installLibs() {
+    let libs = prompt("أدخل أسماء المكتبات المطلوب تثبيتها (مثال: requests telebot):");
+    if (!libs) return;
+    try {
+      let pyodide = await pyodideReadyPromise;
+      await pyodide.loadPackage("micropip");
+      await pyodide.runPythonAsync(`
+        import micropip
+        await micropip.install(${JSON.stringify(libs.split(" "))})
+      `);
+      alert("✅ تم تثبيت المكتبات: " + libs);
+    } catch (err) {
+      alert("❌ فشل التثبيت:\n" + err);
+    }
+  }
+
+  function copyCode() {
+    navigator.clipboard.writeText(editor.getValue());
+    alert("✅ تم نسخ الكود!");
+  }
+
+  function downloadCode() {
+    const blob = new Blob([editor.getValue()], { type:"text/x-python" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "script.py";
+    link.click();
+  }
+
+  function uploadCode(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        editor.setValue(e.target.result);
+        localStorage.setItem("pythonCode", e.target.result);
+      };
+      reader.readAsText(file);
+    }
+  }
+
+  function shareCode() {
+    const encoded = btoa(editor.getValue());
+    const shareURL = window.location.origin + window.location.pathname + "?code=" + encoded;
+    navigator.clipboard.writeText(shareURL);
+    alert("🔗 تم نسخ رابط المشاركة (محلي)!");
+  }
+
+  async function shareOnline() {
+    try {
+      const response = await fetch("https://hastebin.com/documents", {
+        method: "POST", body: editor.getValue(), headers: {"Content-Type": "text/plain"}
+      });
+      const data = await response.json();
+      const shareURL = "https://hastebin.com/" + data.key + ".py";
+      navigator.clipboard.writeText(shareURL);
+      alert("🌍 رابط المشاركة القصير:\n" + shareURL);
+    } catch (err) {
+      alert("❌ فشل الحفظ أونلاين");
+    }
+  }
+
+  function clearCode() {
+    editor.setValue("");
+    localStorage.removeItem("pythonCode");
+    document.getElementById("libsList").innerText="---";
+    document.getElementById("output").innerText="💻 المخرجات ستظهر هنا...";
+  }
+
+  async function runOnReplit() {
+    const code = editor.getValue();
+    localStorage.setItem("pythonCode", code);
+
+    try {
+      const response = await fetch("https://replit.com/@aiyemin563/serverpy?s=app", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      const result = await response.json();
+      alert(result.message || "تم الإرسال ✅");
+    } catch (err) {
+      alert("❌ فشل الاتصال بـ Replit:\n" + err);
+    }
+  }
+</script>
+</body>
+</html>
