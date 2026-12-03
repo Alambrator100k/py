@@ -687,12 +687,12 @@ function onWorkerMessage(e) {
     var secs = ((performance.now() - runStart) / 1000).toFixed(2);
     if (m.ok) {
       cprint('\n','out');
-      cprint('اكتمل التنفيذ في' + secs +' ثانية\n','meta');
+      cprint('اكتمل التنفيذ في ' + secs +' ثانية\n','meta');
     } else {
       var txt = m.error ||'خطأ غير معروف';
       cprint('\n' + txt +'\n','err');
       errorHint(txt);
-      cprint('فشل التنفيذ بعد' + secs +' ثانية\n','meta');
+      cprint('فشل التنفيذ بعد ' + secs +' ثانية\n','meta');
     }
     finishRun(m.ok);
   } else if (m.type ==='installed') {
@@ -733,7 +733,7 @@ function run() {
   f.content = cm.getValue();
   saveAll();
   clearConsole();
-  cprint('تشغيل' + f.name +'...\n','sys');
+  cprint('تشغيل ' + f.name + ' ...\n','sys');
   $('#runBtn').disabled = true;
   $('#stopBtn').disabled = false;
   var id = ++runCounter;
@@ -785,7 +785,7 @@ function renderPkgs() {
       sessionPkgsInstalled = false;
       saveAll();
       renderPkgs();
-      toast('أُزيلت' + p +' (تُطبَّق من التشغيل القادم)');
+      toast('أُزيلت ' + p +' (تُطبَّق من التشغيل القادم)');
     });
     row.appendChild(nm);
     row.appendChild(rm);
@@ -802,7 +802,7 @@ function addPackages() {
   $('#pkgInput').value ='';
   saveAll();
   renderPkgs();
-  toast('حُفظت' + list.join('،') +' — ستُثبَّت عند التشغيل');
+  toast('حُفظت ' + list.join('،') +' — ستُثبَّت عند التشغيل');
 }
 
 /* ================= Examples ================= */
@@ -845,7 +845,7 @@ function renderExamples() {
       var name = ex.file, i = 2;
       while (files.some(function (f) { return f.name === name; })) name = base +'_' + (i++) +'.py';
       newFile(name, ex.code);
-      toast('فُتح المثال:' + ex.name);
+      toast('فُتح المثال: ' + ex.name);
     });
     box.appendChild(b);
   });
@@ -996,7 +996,7 @@ function downloadActive() {
   a.download = f.name;
   a.click();
   URL.revokeObjectURL(a.href);
-  toast('نُزّل' + f.name);
+  toast('نُزّل ' + f.name);
 }
 function uploadFiles(list) {
   Array.prototype.forEach.call(list, function (file) {
