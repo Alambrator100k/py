@@ -533,7 +533,7 @@ function renderTabs() {
   add.id ='addTab';
   add.textContent ='+';
   add.title ='ملف جديد';
-  add.addEventListener('click', newFile);
+  add.addEventListener('click', function () { newFile(); });
   bar.appendChild(add);
 }
 function switchTo(id) {
@@ -551,7 +551,7 @@ function switchTo(id) {
 function newFile(name, content) {
   var cur = curFile();
   if (cur) cur.content = cm.getValue();
-  if (!name) {
+  if (typeof name !== 'string' || !name) {
     name = prompt('اسم الملف الجديد:','file' + uid +'.py');
     if (!name) return;
   }
