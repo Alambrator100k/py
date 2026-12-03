@@ -1,412 +1,1088 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>محرر أكواد بايثون (مع دعم Replit)</title>
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.23.4/full/pyodide.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/theme/dracula.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/codemirror.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.5/mode/python/python.min.js"></script>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    
-    body {
-      font-family: Arial, sans-serif;
-      background: #111; 
-      color: #fff; 
-      display: flex; 
-      flex-direction: column;
-      height: 100vh; 
-      margin: 0; 
-      overflow: hidden;
-    }
-    
-    #container {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-      flex-direction: row;
-    }
-    
-    #sidebar {
-      width: 250px;
-      background: #1a1a1a; 
-      padding: 10px; 
-      border-left: 2px solid #333; 
-      overflow-y: auto; 
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-    }
-    
-    #sidebar-toggle {
-      display: none;
-      background: #0ff;
-      border: none;
-      color: #000;
-      padding: 8px;
-      cursor: pointer;
-      font-weight: bold;
-      margin-bottom: 10px;
-      border-radius: 4px;
-      width: 100%;
-    }
-    
-    #sidebar h2 { 
-      font-size: 16px; 
-      color: #0ff; 
-      border-bottom: 1px solid #444; 
-      padding-bottom: 4px;
-      margin-top: 0;
-    }
-    
-    #libsList { 
-      background: #000; 
-      border: 1px solid #333; 
-      border-radius: 6px; 
-      padding: 8px; 
-      margin: 10px 0; 
-      font-family: monospace; 
-      font-size: 13px; 
-      max-height: 200px; 
-      overflow: auto; 
-      white-space: pre-wrap;
-      flex-shrink: 0;
-    }
-    
-    #main { 
-      flex: 1; 
-      display: flex; 
-      flex-direction: column; 
-      padding: 10px; 
-      overflow: hidden;
-      min-width: 0;
-    }
-    
-    h1 { 
-      margin: 5px 0 10px; 
-      text-align: center; 
-      color: #0ff;
-      font-size: 20px;
-    }
-    
-    #editor-container {
-      flex: 1;
-      border: 1px solid #444; 
-      border-radius: 6px; 
-      margin-bottom: 10px; 
-      overflow: hidden;
-    }
-    
-    .CodeMirror {
-      height: 100% !important;
-      font-size: 14px;
-    }
-    
-    #output { 
-      background: #000; 
-      border: 1px solid #333; 
-      border-radius: 6px; 
-      padding: 8px; 
-      font-family: monospace; 
-      font-size: 13px; 
-      color: #0f0; 
-      min-height: 120px; 
-      overflow: auto; 
-      white-space: pre-wrap;
-    }
-    
-    .sidebar-buttons {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    
-    button, label.upload-btn {
-      background: #0ff; 
-      padding: 7px 14px; 
-      margin: 5px 0; 
-      display: block; 
-      width: 100%; 
-      border: none; 
-      border-radius: 6px; 
-      cursor: pointer; 
-      font-weight: bold; 
-      transition: 0.3s; 
-      text-align: center;
-      color: #000;
-    }
-    
-    button:hover, label.upload-btn:hover { 
-      background: #09f; 
-      color: #fff;
-    }
-    
-    input[type="file"] { 
-      display: none;
-    }
-    
-    /* تصميم متجاوب للشاشات الصغيرة */
-    @media (max-width: 768px) {
-      #container {
-        flex-direction: column;
-      }
-      
-      #sidebar {
-        width: 100%;
-        max-height: 40vh;
-        border-left: none;
-        border-bottom: 2px solid #333;
-        order: 2;
-      }
-      
-      #sidebar.collapsed {
-        max-height: 40px;
-        overflow: hidden;
-      }
-      
-      #sidebar-toggle {
-        display: block;
-      }
-      
-      #main {
-        order: 1;
-        padding: 5px;
-      }
-      
-      h1 {
-        font-size: 18px;
-      }
-      
-      button, label.upload-btn {
-        padding: 10px;
-        font-size: 14px;
-      }
-      
-      .sidebar-buttons {
-        display: none;
-      }
-      
-      #sidebar.collapsed .sidebar-buttons {
-        display: none;
-      }
-      
-      #sidebar:not(.collapsed) .sidebar-buttons {
-        display: flex;
-      }
-      
-      #libsList {
-        display: none;
-      }
-      
-      #sidebar:not(.collapsed) #libsList {
-        display: block;
-      }
-    }
-    
-    @media (max-width: 480px) {
-      #sidebar:not(.collapsed) {
-        max-height: 50vh;
-      }
-      
-      #output {
-        font-size: 12px;
-        min-height: 100px;
-      }
-      
-      h1 {
-        font-size: 16px;
-      }
-      
-      .CodeMirror {
-        font-size: 12px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بايثون ستوديو | محرر وتشغيل بايثون داخل المتصفح</title>
+<meta name="description" content="محرر أكواد بايثون متكامل يعمل داخل المتصفح: تشغيل حقيقي عبر Pyodide، ملفات متعددة، إكمال تلقائي، رسوم بيانية، مكتبات، مشاركة وروابط.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/dracula.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/monokai.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/material-darker.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/theme/eclipse.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/dialog/dialog.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/hint/show-hint.min.css">
+<style>
+:root{
+  --bg:#0d1020; --bg2:#121631; --panel:#181c36; --panel2:#1e2342; --border:#2a3060;
+  --text:#eef0ff; --muted:#9aa1c7; --accent:#8b5cf6; --accent2:#6366f1; --accent3:#ec4899;
+  --grad:linear-gradient(135deg,#6366f1,#a855f7 55%,#ec4899);
+  --green:#34d399; --red:#f87171; --yellow:#fbbf24; --cyan:#22d3ee;
+  --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+body.light{
+  --bg:#eef1fd; --bg2:#e6eaf9; --panel:#ffffff; --panel2:#f4f6ff; --border:#d8defa;
+  --text:#1b1f3b; --muted:#5b6285; --shadow:0 8px 30px rgba(80,90,180,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Cairo',sans-serif; background:var(--bg); color:var(--text);
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
+}
+button{font-family:'Cairo',sans-serif;cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== Header ===== */
+header{
+  display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap;
+  background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:9px;margin-inline-end:6px}
+.brand.logo{
+  width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;
+  font-size:20px;box-shadow:var(--shadow);
+}
+.brand h1{font-size:17px;font-weight:800;line-height:1.1}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-inline-start:auto;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  font-weight:700;font-size:13px;transition:.18s;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);border:none;color:#fff;box-shadow:0 4px 16px rgba(139,92,246,.4)}
+.btn.primary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.danger{color:var(--red);border-color:rgba(248,113,113,.4)}
+.btn.lbl{white-space:nowrap}
+
+/* ===== Tabs ===== */
+#tabsbar{
+  display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg2);
+  border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0;min-height:44px;
+}
+.tab{
+  display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:9px 9px 0 0;
+  background:var(--panel);border:1px solid var(--border);border-bottom:none;
+  font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;user-select:none;
+}
+.tab.active{color:var(--text);background:var(--panel2);box-shadow:inset 0 2px 0 var(--accent)}
+.tab.x{color:var(--muted);font-size:14px;padding:0 3px;border-radius:5px;line-height:1}
+.tab.x:hover{color:var(--red);background:rgba(248,113,113,.12)}
+.tab.fname{direction:ltr}
+#addTab{
+  width:30px;height:30px;border-radius:8px;background:var(--panel);border:1px dashed var(--border);
+  font-size:17px;color:var(--muted);flex-shrink:0;
+}
+#addTab:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ===== Workspace ===== */
+#workspace{flex:1;display:flex;min-height:0}
+#editorPane{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+#editorHost{flex:1;min-height:0}
+.CodeMirror{
+  height:100%!important;direction:ltr;text-align:left;
+  font-family:'Fira Code',monospace!important;font-size:15px;line-height:1.65;
+}
+.CodeMirror-gutters{border-left:none!important;border-right:1px solid var(--border)!important}
+.CodeMirror-hints{font-family:'Fira Code',monospace;direction:ltr;text-align:left;border-radius:8px;box-shadow:var(--shadow);z-index:999}
+.CodeMirror-hint{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.cm-hint-kind{color:var(--muted);font-size:10px;margin-left:8px}
+
+#sidePane{
+  width:min(420px,38%);min-width:300px;border-inline-start:1px solid var(--border);
+  background:var(--bg2);display:flex;flex-direction:column;min-height:0;flex-shrink:0;
+}
+#sidePane.hidden{display:none}
+#panelNav{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+#panelNav button{
+  flex:1;padding:9px 4px;font-size:12.5px;font-weight:700;color:var(--muted);
+  border-bottom:2px solid transparent;white-space:nowrap;
+}
+#panelNav button.active{color:var(--text);border-bottom-color:var(--accent)}
+.panel{flex:1;min-height:0;overflow-y:auto;display:none;padding:10px}
+.panel.active{display:flex;flex-direction:column;gap:8px}
+
+/* console */
+#console{
+  flex:1;overflow-y:auto;background:#0a0c1a;border:1px solid var(--border);border-radius:10px;
+  padding:10px;font-family:'Fira Code',monospace;font-size:13px;line-height:1.6;
+  direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;min-height:120px;
+}
+body.light #console{background:#f7f8ff}
+#console.out{color:#d7fbe8}
+#console.err{color:#fda4af}
+#console.sys{color:#7dd3fc}
+body.light #console.out{color:#14532d}
+body.light #console.err{color:#b91c1c}
+body.light #console.sys{color:#075985}
+#console.meta{color:#a78bfa;font-weight:600}
+#console img{max-width:100%;border-radius:8px;margin:6px 0;background:#fff;padding:6px}
+.hintbox{
+  background:rgba(139,92,246,.12);border:1px solid var(--accent);border-radius:8px;
+  padding:8px 10px;margin-top:6px;font-family:'Cairo',sans-serif;direction:rtl;text-align:right;
+  font-size:13px;color:var(--text);white-space:normal;
+}
+.miniRow{display:flex;gap:6px;flex-shrink:0}
+.miniRow.btn{flex:1;justify-content:center;padding:5px 8px;font-size:12px}
+
+/* stdin */
+#stdinBox{
+  width:100%;min-height:150px;resize:vertical;background:var(--panel);color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'Fira Code',monospace;
+  font-size:13px;direction:ltr;text-align:left;
+}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+
+/* packages */
+.pkgRow{
+  display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
+  border-radius:9px;padding:7px 10px;font-size:13px;font-weight:700;direction:ltr;
+}
+.pkgRow.rm{margin-inline-start:auto;color:var(--red);font-size:15px}
+#pkgInput{
+  flex:1;background:var(--panel);border:1px solid var(--border);border-radius:9px;color:var(--text);
+  padding:8px 10px;font-family:'Fira Code',monospace;font-size:13px;direction:ltr;
+}
+
+/* examples */
+.exCard{
+  background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:10px 12px;
+  text-align:start;transition:.15s;width:100%;
+}
+.exCard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.exCard b{display:block;font-size:14px}
+.exCard span{font-size:12px;color:var(--muted)}
+
+/* help */
+#panel-help h3{font-size:14px;margin-top:4px;color:var(--accent)}
+#panel-help table{width:100%;border-collapse:collapse;font-size:12.5px}
+#panel-help td{padding:5px 6px;border-bottom:1px solid var(--border)}
+#panel-help kbd{
+  background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:1px 7px;
+  font-family:'Fira Code',monospace;font-size:11px;direction:ltr;display:inline-block;
+}
+
+/* ===== Status bar ===== */
+#statusbar{
+  display:flex;align-items:center;gap:12px;padding:4px 14px;background:var(--bg2);
+  border-top:1px solid var(--border);font-size:12px;color:var(--muted);flex-shrink:0;flex-wrap:wrap;
+}
+#engineStatus{display:flex;align-items:center;gap:6px;font-weight:700}
+#engineDot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+#engineDot.loading{background:var(--yellow);animation:pulse 1s infinite alternate}
+#engineDot.ready{background:var(--green)}
+#engineDot.running{background:var(--cyan);animation:pulse.4s infinite alternate}
+#engineDot.error{background:var(--red)}
+@keyframes pulse{from{opacity:.4}to{opacity:1}}
+#statusbar.sp{flex:1}
+.sbtn{padding:3px 9px;border-radius:7px;border:1px solid var(--border);background:var(--panel);font-size:12px;font-weight:700;color:var(--muted)}
+.sbtn:hover{color:var(--accent);border-color:var(--accent)}
+#themeSel{
+  background:var(--panel);border:1px solid var(--border);border-radius:7px;color:var(--muted);
+  font-family:'Cairo',sans-serif;font-size:12px;padding:3px 6px;
+}
+
+/* ===== Footer (أسفل الصفحة دائماً) ===== */
+footer.site-footer{
+  flex-shrink:0;text-align:center;padding:9px 12px;background:var(--bg2);
+  border-top:1px solid var(--border);font-size:12.5px;color:var(--muted);
+}
+footer.site-footer b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+footer.site-footer a{color:var(--accent);text-decoration:none;font-weight:700}
+
+
+.btn svg,.sbtn svg{width:15px;height:15px;flex-shrink:0}
+.brand .logo svg{width:20px;height:20px}
+#panelNav button svg{width:14px;height:14px;vertical-align:-1px;margin-inline-end:5px}
+.pkgRow .rm{font-size:16px;font-weight:700}
+
+/* toast */
+#toast{
+  position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--panel2);border:1px solid var(--accent);color:var(--text);
+  padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;
+  transition:.25s;pointer-events:none;z-index:9999;box-shadow:var(--shadow);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:900px){
+  #workspace{flex-direction:column}
+  #sidePane{width:100%;min-width:0;border-inline-start:none;border-top:1px solid var(--border);height:44%}
+.btn.lbl{display:none}
+.btn{padding:7px 10px}
+.brand small{display:none}
+}
+</style>
 </head>
 <body>
-  <!-- Container for Sidebar and Main -->
-  <div id="container">
-    <!-- Main Area -->
-    <div id="main">
-      <h1>🔹 محرر أكواد بايثون (مع دعم Replit) 🔹</h1>
-      <div id="editor-container">
-        <textarea id="editor"># اكتب كود بايثون هنا
-print("مرحباً بالعالم!")</textarea>
-      </div>
-      <h2>💻 المخرجات</h2>
-      <div id="output">⏳ جاري تحميل Pyodide...</div>
-    </div>
 
-    <!-- Sidebar -->
-    <div id="sidebar">
-      <button id="sidebar-toggle">☰ إظهار/إخفاء الأدوات</button>
-      
-      <div class="sidebar-buttons">
-        <h2>🛠️ الأدوات</h2>
-        <button onclick="runCode()">▶️ تشغيل الكود (محلي)</button>
-        <button onclick="installLibs()">📦 تحميل مكتبات</button>
-        <button onclick="copyCode()">📋 نسخ الكود</button>
-        <button onclick="downloadCode()">💾 تحميل الكود</button>
-        <label for="uploadFile" class="upload-btn">📂 رفع ملف</label>
-        <input type="file" id="uploadFile" accept=".py" onchange="uploadCode(event)">
-        <button onclick="shareCode()">🔗 مشاركة محلية</button>
-        <button onclick="shareOnline()">🌍 مشاركة أونلاين</button>
-        <button onclick="clearCode()">🗑️ مسح الكود</button>
-        <button onclick="runOnReplit()">🚀 تشغيل على Replit</button>
-      </div>
-
-      <h2>📦 المكتبات المستوردة</h2>
-      <div id="libsList">---</div>
-    </div>
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+    <h1>بايثون ستوديو<small>محرر وتشغيل بايثون كامل داخل متصفحك</small></h1>
   </div>
+  <div class="actions">
+    <button class="btn primary" id="runBtn" title="تشغيل (Ctrl+Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg><span class="lbl">تشغيل</span></button>
+    <button class="btn danger" id="stopBtn" title="إيقاف التنفيذ" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></svg><span class="lbl">إيقاف</span></button>
+    <button class="btn" id="shareBtn" title="نسخ رابط مشاركة للكود"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="lbl">مشاركة</span></button>
+    <button class="btn" id="dlBtn" title="تنزيل الملف الحالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="lbl">تنزيل</span></button>
+    <button class="btn" id="upBtn" title="رفع ملفات.py من جهازك"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="lbl">رفع</span></button>
+    <button class="btn" id="sideToggle" title="إظهار/إخفاء اللوحة الجانبية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg><span class="lbl">اللوحة</span></button>
+    <button class="btn" id="uiThemeBtn" title="الوضع الليلي/النهاري"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</header>
 
-<script>
-  // إعداد CodeMirror
-  var editor = CodeMirror.fromTextArea(document.getElementById("editor"), {
-    mode: "python", 
-    theme: "dracula", 
-    lineNumbers: true,
-    lineWrapping: true
-  });
+<div id="tabsbar"></div>
 
-  // تحميل Pyodide
-  let pyodideReadyPromise = loadPyodide();
+<div id="workspace">
+  <section id="editorPane"><div id="editorHost"></div></section>
 
-  // استرجاع الكود من الرابط أو localStorage
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.has("code")) {
-    editor.setValue(atob(urlParams.get("code")));
-  } else if(localStorage.getItem("pythonCode")) {
-    editor.setValue(localStorage.getItem("pythonCode"));
-  }
+  <aside id="sidePane">
+    <nav id="panelNav">
+      <button data-p="output" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>المخرجات</button>
+      <button data-p="stdin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="10.01"/><line x1="10" y1="10" x2="10" y2="10.01"/><line x1="14" y1="10" x2="14" y2="10.01"/><line x1="18" y1="10" x2="18" y2="10.01"/><line x1="7" y1="14" x2="17" y2="14"/></svg>المدخلات</button>
+      <button data-p="pkgs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>الحزم</button>
+      <button data-p="examples"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>أمثلة</button>
+      <button data-p="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>مساعدة</button>
+    </nav>
 
-  // إضافة وظيفة تبديل القائمة الجانبية للشاشات الصغيرة
-  document.getElementById('sidebar-toggle').addEventListener('click', function() {
-    const sidebar = document.getElementById('sidebar');
-    sidebar.classList.toggle('collapsed');
-  });
+    <div class="panel active" id="panel-output">
+      <div class="miniRow">
+        <button class="btn" id="clearConsole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>مسح</button>
+        <button class="btn" id="copyConsole"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>نسخ المخرجات</button>
+      </div>
+      <div id="console"><span class="sys"># المخرجات ستظهر هنا. اضغط تشغيل أو Ctrl+Enter</span>
+</div>
+    </div>
 
-  // تعديل حجم المحرر عند تغيير حجم النافذة
-  window.addEventListener('resize', function() {
-    editor.refresh();
-  });
+    <div class="panel" id="panel-stdin">
+      <div class="note">كل سطر هنا يُمرَّر لدالة <bdo dir="ltr">input()</bdo> بالترتيب عند تشغيل الكود. مثال: لو الكود يسأل عن اسمك ثم عمرك، اكتب اسمك في السطر الأول وعمرك في الثاني.</div>
+      <textarea id="stdinBox" placeholder="سطر لكل إدخال..."></textarea>
+    </div>
 
-  async function runCode() {
-    const code = editor.getValue();
-    document.getElementById("output").innerText = "⏳ جاري التشغيل...";
-    localStorage.setItem("pythonCode", code);
+    <div class="panel" id="panel-pkgs">
+      <div class="miniRow">
+        <input id="pkgInput" placeholder="numpy pandas requests...">
+        <button class="btn primary" id="pkgAdd">تثبيت</button>
+      </div>
+      <div class="note">اكتب اسم الحزمة (أو عدة حزم بمسافات) واضغط تثبيت. الحزم المثبتة تُحفظ وتُجهَّز تلقائياً مع كل تشغيل. حزم بايثون الشهيرة مثل numpy وmatplotlib وpandas تعمل مباشرة عند استيرادها حتى بدون تثبيت يدوي.</div>
+      <div id="pkgList"></div>
+    </div>
 
-    // كشف المكتبات
-    let libs = [];
-    const regex = /(?:from|import)\s+([a-zA-Z0-9_]+)/g;
-    let match;
-    while ((match = regex.exec(code)) !== null) {
-      libs.push(match[1]);
+    <div class="panel" id="panel-examples">
+      <div class="note">اضغط أي مثال لفتحه في تبويب جديد وتشغيله مباشرة:</div>
+      <div id="exList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div class="panel" id="panel-help">
+      <h3>اختصارات لوحة المفاتيح</h3>
+      <table>
+        <tr><td><kbd>Ctrl + Enter</kbd></td><td>تشغيل الكود</td></tr>
+        <tr><td><kbd>Ctrl + S</kbd></td><td>تشغيل + حفظ</td></tr>
+        <tr><td><kbd>Ctrl + Space</kbd></td><td>إكمال تلقائي</td></tr>
+        <tr><td><kbd>Ctrl + F</kbd></td><td>بحث في الكود</td></tr>
+        <tr><td><kbd>Ctrl + H</kbd></td><td>بحث واستبدال</td></tr>
+        <tr><td><kbd>Ctrl + /</kbd></td><td>تعليق/إلغاء تعليق السطر</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>إزاحة (4 مسافات)</td></tr>
+      </table>
+      <h3>نصائح</h3>
+      <div class="note">
+        • التشغيل يتم بالكامل داخل متصفحك عبر محرك Pyodide (بايثون حقيقي بلغة WebAssembly)، لا يُرسل كودك لأي خادم.<br>
+        • أول تشغيل يحمّل المحرك (~10MB) مرة واحدة فقط ثم يصبح فورياً.<br>
+        • استيراد مكتبات مثل numpy وmatplotlib يثبّتها تلقائياً أثناء التشغيل.<br>
+        • الرسوم البيانية (matplotlib) تظهر كصور في تبويب المخرجات.<br>
+        • ملفاتك تُحفظ تلقائياً في متصفحك، وزر  مشاركة يعطيك رابطاً يحمل الكود كاملاً.<br>
+        • زر  يوقف أي كود عالق (حلقة لا نهائية مثلاً) فوراً.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="statusbar">
+  <span id="engineStatus"><span id="engineDot"></span><span id="engineTxt">المحرك: لم يُحمَّل بعد</span></span>
+  <span id="cursorPos" dir="ltr">Ln 1, Col 1</span>
+  <span id="fileStats"></span>
+  <span class="sp"></span>
+  <button class="sbtn" id="fontMinus" title="تصغير الخط">A-</button>
+  <button class="sbtn" id="fontPlus" title="تكبير الخط">A+</button>
+  <button class="sbtn" id="wrapBtn" title="التفاف الأسطر الطويلة">التفاف</button>
+  <select id="themeSel" title="ثيم المحرر">
+    <option value="dracula">Dracula</option>
+    <option value="monokai">Monokai</option>
+    <option value="material-darker">Material</option>
+    <option value="eclipse">Eclipse (فاتح)</option>
+  </select>
+</div>
+
+<footer class="site-footer">
+  <b>بايثون ستوديو</b> — يعمل بالكامل داخل متصفحك، بلا خوادم ولا تسجيل • تطوير <b>Alambrator أيمن</b> © 2026 • <a href="https://alambrator100k.github.io/" target="_blank" rel="noopener">باقي مشاريعي</a>
+</footer>
+
+<input type="file" id="fileInput" accept=".py,.txt" multiple hidden>
+<div id="toast"></div>
+
+<script type="text/x-worker" id="worker-src">
+// ===== Pyodide worker (runs Python off the main thread) =====
+var PYODIDE_URL ='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+var pyodide = null;
+var readyPromise = null;
+
+var SETUP_PY = [
+'import sys, os, builtins',
+"os.environ['MPLBACKEND'] ='agg'",
+'_stdin_lines = []',
+'def _studio_input(prompt=""):',
+'    if prompt:',
+'        print(prompt, end="")',
+'    if not _stdin_lines:',
+'        raise EOFError("no stdin lines left")',
+'    return _stdin_lines.pop(0)',
+'builtins.input = _studio_input'
+].join('\n');
+
+var CAPTURE_PY = [
+'import sys as _sys',
+'_imgs = []',
+"if'matplotlib' in _sys.modules:",
+'    try:',
+'        import matplotlib',
+"        matplotlib.use('agg', force=True)",
+'        import matplotlib.pyplot as _plt',
+'        import io as _io, base64 as _b64',
+'        _plt.show = lambda *a, **k: None',
+'        for _n in _plt.get_fignums():',
+'            _buf = _io.BytesIO()',
+"            _plt.figure(_n).savefig(_buf, format='png', bbox_inches='tight', dpi=110)",
+"            _imgs.append(_b64.b64encode(_buf.getvalue()).decode('ascii'))",
+"        _plt.close('all')",
+'    except Exception as _e:',
+"        print('plot capture failed:', _e)",
+'_imgs'
+].join('\n');
+
+async function initEngine() {
+  importScripts(PYODIDE_URL +'pyodide.js');
+  pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+  pyodide.runPython(SETUP_PY);
+  pyodide.setStdout({ batched: function (s) { self.postMessage({ type:'stdout', data: s }); } });
+  pyodide.setStderr({ batched: function (s) { self.postMessage({ type:'stderr', data: s }); } });
+}
+
+self.onmessage = async function (e) {
+  var m = e.data;
+  try {
+    if (m.cmd ==='init') {
+      if (!readyPromise) readyPromise = initEngine();
+      await readyPromise;
+      self.postMessage({ type:'ready' });
+    } else if (m.cmd ==='run') {
+      if (!readyPromise) readyPromise = initEngine();
+      await readyPromise;
+      pyodide.globals.set('_stdin_js', m.stdin);
+      pyodide.runPython('_stdin_lines[:] = list(_stdin_js)');
+      self.postMessage({ type:'phase', phase:'packages' });
+      try {
+        await pyodide.loadPackagesFromImports(m.code, { messageCallback: function () {} });
+      } catch (ignore) {}
+      self.postMessage({ type:'phase', phase:'running' });
+      var ok = true, error = null;
+      try {
+        await pyodide.runPythonAsync(m.code);
+      } catch (err) {
+        ok = false;
+        error = String((err && err.message) || err);
+      }
+      var images = [];
+      try {
+        var proxy = pyodide.runPython(CAPTURE_PY);
+        images = proxy.toJs();
+        proxy.destroy && proxy.destroy();
+      } catch (ignore) {}
+      self.postMessage({ type:'done', id: m.id, ok: ok, error: error, images: images });
+    } else if (m.cmd ==='install') {
+      if (!readyPromise) readyPromise = initEngine();
+      await readyPromise;
+      try {
+        pyodide.globals.set('_pkgs_js', m.pkgs);
+        await pyodide.runPythonAsync('import micropip\nawait micropip.install(list(_pkgs_js))');
+        self.postMessage({ type:'installed', id: m.id, ok: true });
+      } catch (err) {
+        self.postMessage({ type:'installed', id: m.id, ok: false, error: String((err && err.message) || err) });
+      }
     }
-    document.getElementById("libsList").innerText = libs.length ? libs.join("\n") : "لا توجد مكتبات.";
-
-    try {
-      let pyodide = await pyodideReadyPromise;
-      let result = await pyodide.runPythonAsync(code);
-      document.getElementById("output").innerText = result ?? "⚠️ لا يوجد مخرجات";
-    } catch (err) {
-      document.getElementById("output").innerText = "❌ خطأ:\n" + err;
-    }
+  } catch (err) {
+    self.postMessage({ type:'fatal', error: String((err && err.message) || err) });
   }
-
-  async function installLibs() {
-    let libs = prompt("أدخل أسماء المكتبات المطلوب تثبيتها (مثال: requests telebot):");
-    if (!libs) return;
-    try {
-      let pyodide = await pyodideReadyPromise;
-      await pyodide.loadPackage("micropip");
-      await pyodide.runPythonAsync(`
-        import micropip
-        await micropip.install(${JSON.stringify(libs.split(" "))})
-      `);
-      alert("✅ تم تثبيت المكتبات: " + libs);
-    } catch (err) {
-      alert("❌ فشل التثبيت:\n" + err);
-    }
-  }
-
-  function copyCode() {
-    navigator.clipboard.writeText(editor.getValue());
-    alert("✅ تم نسخ الكود!");
-  }
-
-  function downloadCode() {
-    const blob = new Blob([editor.getValue()], { type:"text/x-python" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "script.py";
-    link.click();
-  }
-
-  function uploadCode(event) {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = e => {
-        editor.setValue(e.target.result);
-        localStorage.setItem("pythonCode", e.target.result);
-      };
-      reader.readAsText(file);
-    }
-  }
-
-  function shareCode() {
-    const encoded = btoa(editor.getValue());
-    const shareURL = window.location.origin + window.location.pathname + "?code=" + encoded;
-    navigator.clipboard.writeText(shareURL);
-    alert("🔗 تم نسخ رابط المشاركة (محلي)!");
-  }
-
-  async function shareOnline() {
-    try {
-      const response = await fetch("https://hastebin.com/documents", {
-        method: "POST", body: editor.getValue(), headers: {"Content-Type": "text/plain"}
-      });
-      const data = await response.json();
-      const shareURL = "https://hastebin.com/" + data.key + ".py";
-      navigator.clipboard.writeText(shareURL);
-      alert("🌍 رابط المشاركة القصير:\n" + shareURL);
-    } catch (err) {
-      alert("❌ فشل الحفظ أونلاين");
-    }
-  }
-
-  function clearCode() {
-    editor.setValue("");
-    localStorage.removeItem("pythonCode");
-    document.getElementById("libsList").innerText="---";
-    document.getElementById("output").innerText="💻 المخرجات ستظهر هنا...";
-  }
-
-  async function runOnReplit() {
-    const code = editor.getValue();
-    localStorage.setItem("pythonCode", code);
-
-    try {
-      const response = await fetch("https://replit.com/@aiyemin563/serverpy?s=app", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code })
-      });
-      const result = await response.json();
-      alert(result.message || "تم الإرسال ✅");
-    } catch (err) {
-      alert("❌ فشل الاتصال بـ Replit:\n" + err);
-    }
-  }
+};
 </script>
-<!-- alambrator-footer --><div style="text-align:center;padding:14px 10px;margin:0;font:12px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#9ca3af;background:transparent;clear:both"><a href="https://alambrator100k.github.io/" style="color:#ef4444;text-decoration:none;letter-spacing:2px;font-weight:700" target="_self" rel="noopener">&#128081; ALAMBRATOR</a></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/search/search.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.18/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = function (s) { return document.querySelector(s); };
+
+/* ================= State ================= */
+var LS_FILES ='pystudio.files.v1', LS_SET ='pystudio.settings.v1', LS_PKGS ='pystudio.pkgs.v1', LS_STDIN ='pystudio.stdin.v1';
+var files = [], activeId = null, uid = 1;
+var settings = { ui:'dark', cmTheme:'dracula', fontSize: 15, wrap: false };
+var packages = [];
+var cm = null;
+var worker = null, engineState ='idle', engineReadyPromise = null, engineResolve = null;
+var runCounter = 0, liveRunId = 0, runStart = 0;
+var installSeq = 0, installWaiters = {};
+var sessionPkgsInstalled = false;
+
+var DEFAULT_CODE = [
+'# أهلاً بك في بايثون ستوديو!',
+'# اكتب الكود هنا واضغط تشغيل أو Ctrl+Enter',
+'',
+'name ="يا بطل"',
+'print(f"أهلاً {name}")',
+'',
+'for i in range(1, 6):',
+'    print("*" * i)',
+'',
+'print("\\nجرّب تبويب «أمثلة» في اللوحة الجانبية!")'
+].join('\n');
+
+/* ================= Toast ================= */
+var toastTimer = null;
+function toast(msg) {
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+}
+
+/* ================= Persistence ================= */
+function saveAll() {
+  try {
+    localStorage.setItem(LS_FILES, JSON.stringify({ files: files, activeId: activeId }));
+    localStorage.setItem(LS_SET, JSON.stringify(settings));
+    localStorage.setItem(LS_PKGS, JSON.stringify(packages));
+    localStorage.setItem(LS_STDIN, $('#stdinBox').value);
+  } catch (e) {}
+}
+function loadAll() {
+  try {
+    var f = JSON.parse(localStorage.getItem(LS_FILES) ||'null');
+    if (f && Array.isArray(f.files) && f.files.length) { files = f.files; activeId = f.activeId; }
+    var s = JSON.parse(localStorage.getItem(LS_SET) ||'null');
+    if (s) settings = Object.assign(settings, s);
+    var p = JSON.parse(localStorage.getItem(LS_PKGS) ||'null');
+    if (Array.isArray(p)) packages = p;
+    var si = localStorage.getItem(LS_STDIN);
+    if (si) $('#stdinBox').value = si;
+  } catch (e) {}
+  files.forEach(function (f2) { uid = Math.max(uid, f2.id + 1); });
+  if (!files.some(function (f2) { return f2.id === activeId; })) activeId = files.length? files[0].id : null;
+  if (!files.length) {
+    files = [{ id: uid++, name:'main.py', content: DEFAULT_CODE }];
+    activeId = files[0].id;
+  }
+}
+
+/* ================= Tabs ================= */
+function curFile() { return files.find(function (f) { return f.id === activeId; }); }
+function renderTabs() {
+  var bar = $('#tabsbar');
+  bar.innerHTML ='';
+  files.forEach(function (f) {
+    var tab = document.createElement('div');
+    tab.className ='tab' + (f.id === activeId?' active' :'');
+    var nm = document.createElement('span');
+    nm.className ='fname';
+    nm.textContent = f.name;
+    nm.title ='دبل كليك لإعادة التسمية';
+    tab.appendChild(nm);
+    if (files.length > 1) {
+      var x = document.createElement('span');
+      x.className ='x';
+      x.textContent ='';
+      x.title ='إغلاق';
+      x.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        closeFile(f.id);
+      });
+      tab.appendChild(x);
+    }
+    tab.addEventListener('click', function () { switchTo(f.id); });
+    tab.addEventListener('dblclick', function () { renameFile(f.id); });
+    bar.appendChild(tab);
+  });
+  var add = document.createElement('button');
+  add.id ='addTab';
+  add.textContent ='+';
+  add.title ='ملف جديد';
+  add.addEventListener('click', newFile);
+  bar.appendChild(add);
+}
+function switchTo(id) {
+  if (id === activeId) return;
+  var cur = curFile();
+  if (cur) cur.content = cm.getValue();
+  activeId = id;
+  var f = curFile();
+  cm.setValue(f.content);
+  cm.clearHistory();
+  cm.focus();
+  renderTabs();
+  saveAll();
+}
+function newFile(name, content) {
+  var cur = curFile();
+  if (cur) cur.content = cm.getValue();
+  if (!name) {
+    name = prompt('اسم الملف الجديد:','file' + uid +'.py');
+    if (!name) return;
+  }
+  if (!/\.py$/i.test(name)) name +='.py';
+  if (files.some(function (f) { return f.name === name; })) {
+    toast('يوجد ملف بهذا الاسم');
+    return;
+  }
+  var f = { id: uid++, name: name, content: content ||'#' + name +'\n\n' };
+  files.push(f);
+  activeId = f.id;
+  cm.setValue(f.content);
+  cm.clearHistory();
+  renderTabs();
+  saveAll();
+  cm.focus();
+}
+function closeFile(id) {
+  if (files.length <= 1) return;
+  var f = files.find(function (x) { return x.id === id; });
+  if (!confirm('حذف الملف"' + f.name +'"؟')) return;
+  files = files.filter(function (x) { return x.id!== id; });
+  if (activeId === id) {
+    activeId = files[0].id;
+    cm.setValue(files[0].content);
+    cm.clearHistory();
+  }
+  renderTabs();
+  saveAll();
+}
+function renameFile(id) {
+  var f = files.find(function (x) { return x.id === id; });
+  var name = prompt('الاسم الجديد:', f.name);
+  if (!name || name === f.name) return;
+  if (!/\.py$/i.test(name)) name +='.py';
+  if (files.some(function (x) { return x.name === name && x.id!== id; })) {
+    toast('يوجد ملف بهذا الاسم');
+    return;
+  }
+  f.name = name;
+  renderTabs();
+  saveAll();
+}
+
+/* ================= Console ================= */
+var consoleEl = $('#console');
+function cprint(text, cls) {
+  var sp = document.createElement('span');
+  sp.className = cls ||'out';
+  sp.textContent = text;
+  consoleEl.appendChild(sp);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+function cimage(b64) {
+  var img = document.createElement('img');
+  img.src ='data:image/png;base64,' + b64;
+  img.alt ='رسم بياني';
+  consoleEl.appendChild(img);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+function clearConsole() { consoleEl.innerHTML =''; }
+function errorHint(errText) {
+  var hints = [
+    [/SyntaxError/i,'خطأ في الصياغة (SyntaxError): راجع الأقواس، النقطتين (:) في نهاية if/for/def، وعلامات الاقتباس غير المغلقة.'],
+    [/IndentationError/i,'خطأ في المسافة البادئة (IndentationError): التزم بـ4 مسافات لكل مستوى، ولا تخلط Tab مع مسافات.'],
+    [/TabError/i,'خلط بين Tab والمسافات في الإزاحة. استخدم مسافات فقط (المحرر هنا يحوّل Tab إلى 4 مسافات تلقائياً).'],
+    [/NameError: name'([^']+)'/,'اسم غير معرّف:"$1" — تأكد من تعريف المتغير أو الدالة قبل استخدامها، وراجع الهجاء (بايثون حساسة لحالة الأحرف).'],
+    [/TypeError/i,'خطأ في النوع (TypeError): غالباً عملية بين أنواع غير متوافقة (مثل جمع نص مع رقم). استخدم str() أو int() للتحويل.'],
+    [/IndexError/i,'خطأ في الفهرس (IndexError): حاولت الوصول لعنصر خارج حدود القائمة. تذكّر أن الفهارس تبدأ من 0.'],
+    [/KeyError/i,'مفتاح غير موجود في القاموس (KeyError). استخدم dict.get(key) أو تحقق بـ in أولاً.'],
+    [/ValueError/i,'قيمة غير صالحة (ValueError): مثلاً تحويل نص ليس رقماً باستخدام int().'],
+    [/ZeroDivisionError/i,'قسمة على صفر! تحقق من المقام قبل القسمة.'],
+    [/ModuleNotFoundError/i,'الوحدة غير موجودة: ثبّتها من تبويب"الحزم"، أو تأكد من كتابة اسمها صحيحاً.'],
+    [/EOFError|no stdin lines left/i,'دالة input() استهلكت كل المدخلات المتاحة: أضف أسطراً أكثر في تبويب"المدخلات" (سطر لكل input).'],
+    [/AttributeError/i,'الكائن لا يملك هذه الخاصية أو الدالة (AttributeError). راجع نوع المتغير واسم الدالة.'],
+    [/RecursionError/i,'تجاوزت أقصى عمق للاستدعاء الذاتي (RecursionError): تأكد من وجود شرط إيقاف في الدالة العودية.']
+];
+  for (var i = 0; i < hints.length; i++) {
+    var m = errText.match(hints[i][0]);
+    if (m) {
+      var div = document.createElement('div');
+      div.className ='hintbox';
+      div.textContent = hints[i][1].replace('$1', m[1] ||'');
+      consoleEl.appendChild(div);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+      return;
+    }
+  }
+}
+
+/* ================= Engine (Pyodide worker) ================= */
+function setEngine(state, txt) {
+  engineState = state;
+  $('#engineDot').className = state ==='idle'?'' : state;
+  $('#engineTxt').textContent = txt;
+}
+function spawnWorker() {
+  if (worker) worker.terminate();
+  var src = document.getElementById('worker-src').textContent;
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type:'text/javascript' })));
+  worker.onmessage = onWorkerMessage;
+  worker.onerror = function (e) {
+    setEngine('error','خطأ في المحرك');
+    cprint('\n خطأ داخلي في عامل التنفيذ:' + (e.message ||'غير معروف') +'\n','err');
+    finishRun(false);
+  };
+}
+function ensureEngine() {
+  if (!worker) spawnWorker();
+  if (engineState ==='ready' || engineState ==='running') return Promise.resolve();
+  if (!engineReadyPromise) {
+    setEngine('loading','جاري تحميل محرك بايثون… (أول مرة فقط)');
+    engineReadyPromise = new Promise(function (res) { engineResolve = res; });
+    worker.postMessage({ cmd:'init' });
+  }
+  return engineReadyPromise;
+}
+function onWorkerMessage(e) {
+  var m = e.data;
+  if (m.type ==='ready') {
+    setEngine('ready','المحرك: جاهز');
+    if (engineResolve) { engineResolve(); engineResolve = null; }
+  } else if (m.type ==='phase') {
+    if (m.phase ==='packages') setEngine('loading','تجهيز المكتبات المطلوبة…');
+    else if (m.phase ==='running') setEngine('running','يعمل الآن…');
+  } else if (m.type ==='stdout') {
+    cprint(m.data +'\n','out');
+  } else if (m.type ==='stderr') {
+    cprint(m.data +'\n','err');
+  } else if (m.type ==='done') {
+    if (m.id!== liveRunId) return;
+    (m.images || []).forEach(cimage);
+    var secs = ((performance.now() - runStart) / 1000).toFixed(2);
+    if (m.ok) {
+      cprint('\n','out');
+      cprint('اكتمل التنفيذ في' + secs +' ثانية\n','meta');
+    } else {
+      var txt = m.error ||'خطأ غير معروف';
+      cprint('\n' + txt +'\n','err');
+      errorHint(txt);
+      cprint('فشل التنفيذ بعد' + secs +' ثانية\n','meta');
+    }
+    finishRun(m.ok);
+  } else if (m.type ==='installed') {
+    var w = installWaiters[m.id];
+    if (w) { delete installWaiters[m.id]; w(m); }
+  } else if (m.type ==='fatal') {
+    setEngine('error','خطأ في المحرك');
+    cprint('\n' + m.error +'\n','err');
+    finishRun(false);
+  }
+}
+function finishRun(ok) {
+  $('#runBtn').disabled = false;
+  $('#stopBtn').disabled = true;
+  if (engineState!=='error') setEngine('ready','المحرك: جاهز');
+  saveAll();
+}
+function installPackagesRemote(pkgs) {
+  return new Promise(function (resolve) {
+    var id = ++installSeq;
+    installWaiters[id] = resolve;
+    worker.postMessage({ cmd:'install', id: id, pkgs: pkgs });
+  });
+}
+function ensureSessionPackages() {
+  if (sessionPkgsInstalled ||!packages.length) return Promise.resolve(true);
+  setEngine('loading','تثبيت الحزم المحفوظة…');
+  return installPackagesRemote(packages).then(function (res) {
+    sessionPkgsInstalled =!!res.ok;
+    if (!res.ok) cprint(' تعذّر تثبيت بعض الحزم:' + (res.error ||'') +'\n','err');
+    return res.ok;
+  });
+}
+
+function run() {
+  if (engineState ==='running') return;
+  var f = curFile();
+  f.content = cm.getValue();
+  saveAll();
+  clearConsole();
+  cprint('تشغيل' + f.name +'...\n','sys');
+  $('#runBtn').disabled = true;
+  $('#stopBtn').disabled = false;
+  var id = ++runCounter;
+  liveRunId = id;
+  runStart = performance.now();
+  switchPanel('output');
+  ensureEngine()
+.then(ensureSessionPackages)
+.then(function () {
+      if (id!== liveRunId) return;
+      var stdin = $('#stdinBox').value.replace(/\r/g,'').split('\n');
+      while (stdin.length && stdin[stdin.length - 1] ==='') stdin.pop();
+      worker.postMessage({ cmd:'run', id: id, code: f.content, stdin: stdin });
+    })
+.catch(function (err) {
+      cprint(' فشل تجهيز المحرك:' + (err && err.message? err.message : err) +'\n','err');
+      finishRun(false);
+    });
+}
+function stopRun() {
+  liveRunId = 0;
+  if (worker) { worker.terminate(); worker = null; }
+  engineReadyPromise = null; engineResolve = null; sessionPkgsInstalled = false;
+  setEngine('idle','المحرك: متوقف — سيُعاد التحميل عند التشغيل');
+  cprint('\n تم إيقاف التنفيذ.\n','sys');
+  $('#runBtn').disabled = false;
+  $('#stopBtn').disabled = true;
+}
+
+/* ================= Packages UI ================= */
+function renderPkgs() {
+  var box = $('#pkgList');
+  box.innerHTML ='';
+  if (!packages.length) {
+    box.innerHTML ='<div class="note">لا حزم مثبتة بعد.</div>';
+    return;
+  }
+  packages.forEach(function (p) {
+    var row = document.createElement('div');
+    row.className ='pkgRow';
+    var nm = document.createElement('span');
+    nm.textContent = p;
+    var rm = document.createElement('button');
+    rm.className ='rm';
+    rm.textContent ='×';
+    rm.title ='إزالة';
+    rm.addEventListener('click', function () {
+      packages = packages.filter(function (x) { return x!== p; });
+      sessionPkgsInstalled = false;
+      saveAll();
+      renderPkgs();
+      toast('أُزيلت' + p +' (تُطبَّق من التشغيل القادم)');
+    });
+    row.appendChild(nm);
+    row.appendChild(rm);
+    box.appendChild(row);
+  });
+}
+function addPackages() {
+  var raw = $('#pkgInput').value.trim();
+  if (!raw) return;
+  var list = raw.split(/[\s,]+/).filter(Boolean).filter(function (p) { return packages.indexOf(p) === -1; });
+  if (!list.length) { toast('موجودة بالفعل'); return; }
+  packages = packages.concat(list);
+  sessionPkgsInstalled = false;
+  $('#pkgInput').value ='';
+  saveAll();
+  renderPkgs();
+  toast('حُفظت' + list.join('،') +' — ستُثبَّت عند التشغيل');
+}
+
+/* ================= Examples ================= */
+var EXAMPLES = [
+  { name:'أهلاً بالعالم', desc:'المتغيرات والطباعة وf-strings', file:'hello.py', code:
+'# أساسيات: المتغيرات والطباعة\nname ="Alambrator"\nage = 19\nprint(f"أنا {name} وعمري {age} سنة")\nprint("السنة القادمة سأكون", age + 1)\n\n# أنواع البيانات\nx = 10        # int\ny = 3.14      # float\nok = True     # bool\nprint(type(x), type(y), type(ok))\n' },
+  { name:'مدخلات المستخدم', desc:'input() مع تبويب المدخلات', file:'inputs.py', code:
+'# قبل التشغيل: اكتب اسمك في السطر الأول وعمرك في الثاني\n#   داخل تبويب"المدخلات" في اللوحة الجانبية\nname = input("ما اسمك؟")\nage = int(input("كم عمرك؟"))\nprint(f"أهلاً {name}!")\nprint(f"بعد 10 سنوات سيكون عمرك {age + 10} سنة")\n' },
+  { name:'الشروط والحلقات', desc:'if وfor وwhile بلعبة FizzBuzz', file:'loops.py', code:
+'# لعبة FizzBuzz الشهيرة\nfor i in range(1, 21):\n    if i % 15 == 0:\n        print("FizzBuzz")\n    elif i % 3 == 0:\n        print("Fizz")\n    elif i % 5 == 0:\n        print("Buzz")\n    else:\n        print(i)\n\n# while مع عدّاد\nprint("\\nعد تنازلي:")\nn = 5\nwhile n > 0:\n    print(n,"...")\n    n -= 1\nprint("انطلاق!")\n' },
+  { name:'الدوال وفيبوناتشي', desc:'تعريف الدوال والاستدعاء الذاتي', file:'functions.py', code:
+'def fib(n):\n    """متتالية فيبوناتشي بالاستدعاء الذاتي"""\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint("أول 10 أرقام من فيبوناتشي:")\nprint([fib(i) for i in range(10)])\n\ndef is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nprimes = [n for n in range(2, 50) if is_prime(n)]\nprint("\\nالأعداد الأولية حتى 50:")\nprint(primes)\n' },
+  { name:'البرمجة الكائنية', desc:'class حساب بنكي كامل', file:'oop.py', code:
+'class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        print(f"إيداع {amount} | الرصيد: {self.balance}")\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            print("رصيد غير كافٍ!")\n        else:\n            self.balance -= amount\n            print(f"سحب {amount} | الرصيد: {self.balance}")\n\n    def __repr__(self):\n        return f"حساب({self.owner}: {self.balance} ج.م)"\n\nacc = BankAccount("أيمن", 100)\nprint(acc)\nacc.deposit(50)\nacc.withdraw(30)\nacc.withdraw(500)\nprint(acc)\n' },
+  { name:'القوائم والقواميس', desc:'تحليل درجات طلاب', file:'data.py', code:
+'# تحليل درجات باستخدام القوائم والقواميس\nstudents = {\n"أحمد": [85, 90, 78],\n"سارة": [92, 88, 95],\n"محمد": [70, 65, 80],\n"ليلى": [98, 100, 96],\n}\n\nresults = []\nfor name, grades in students.items():\n    avg = sum(grades) / len(grades)\n    results.append((name, avg))\n    print(f"{name}: المتوسط = {avg:.1f}")\n\nbest = max(results, key=lambda r: r[1])\nprint(f"\\nالأعلى متوسطاً: {best[0]} بمعدل {best[1]:.1f}")\n\n# List comprehension\nabove_85 = [n for n, a in results if a >= 85]\nprint("المتفوقون (85+):", above_85)\n' },
+  { name:'رسم بياني', desc:'matplotlib يرسم داخل المخرجات', file:'plot.py', code:
+'# رسم بياني حقيقي بـ matplotlib (يُثبَّت تلقائياً)\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(0, 2 * np.pi, 200)\nplt.figure(figsize=(7, 4))\nplt.plot(x, np.sin(x), label="sin(x)", linewidth=2.5)\nplt.plot(x, np.cos(x), label="cos(x)", linewidth=2.5, linestyle="--")\nplt.title("Sin & Cos Waves")\nplt.xlabel("x")\nplt.ylabel("y")\nplt.legend()\nplt.grid(True, alpha=0.3)\nplt.show()\nprint("تم رسم المنحنيين")\n' },
+  { name:'رسم شريطي', desc:'Bar chart بالألوان', file:'bars.py', code:
+'import matplotlib.pyplot as plt\n\nlangs = ["Python","JS","Rust","Go","C++"]\nvotes = [95, 80, 60, 45, 40]\ncolors = ["#6366f1","#a855f7","#ec4899","#22d3ee","#34d399"]\n\nplt.figure(figsize=(7, 4))\nplt.bar(langs, votes, color=colors)\nplt.title("My Favorite Languages")\nplt.ylabel("Votes")\nfor i, v in enumerate(votes):\n    plt.text(i, v + 1, str(v), ha="center", fontweight="bold")\nplt.show()\nprint("تم!")\n' },
+  { name:'لعبة التخمين', desc:'خمّن الرقم (تحتاج مدخلات)', file:'game.py', code:
+'# لعبة: خمّن الرقم من 1 إلى 100\n# اكتب تخميناتك (كل رقم في سطر) في تبويب"المدخلات"\nimport random\nsecret = random.randint(1, 100)\nprint("خمّن الرقم بين 1 و 100!")\n\ntries = 0\nwhile True:\n    guess = int(input("تخمينك:"))\n    tries += 1\n    if guess < secret:\n        print("أعلى")\n    elif guess > secret:\n        print("أقل")\n    else:\n        print(f"صحيح! الرقم هو {secret} في {tries} محاولة")\n        break\n' },
+  { name:'نصوص عربية', desc:'معالجة وتزيين النصوص', file:'text.py', code:
+'# معالجة النصوص العربية\ntext ="بايثون لغة رائعة وسهلة وقوية"\n\nwords = text.split()\nprint("عدد الكلمات:", len(words))\nprint("عدد الحروف:", len(text.replace("","")))\nprint("مقلوب:", text[::-1])\nprint("بالنجوم:"," *".join(words))\n\ndef is_palindrome(s):\n    s = s.replace("","")\n    return s == s[::-1]\n\nprint("\\nهل \'ليل\' متناظرة؟", is_palindrome("ليل"))\nprint("هل \'بايثون\' متناظرة؟", is_palindrome("بايثون"))\n\n# عدّاد تكرار الحروف\nfrom collections import Counter\nc = Counter(text.replace("",""))\nprint("\\nأكثر 3 حروف تكراراً:", c.most_common(3))\n' }
+];
+function renderExamples() {
+  var box = $('#exList');
+  box.innerHTML ='';
+  EXAMPLES.forEach(function (ex) {
+    var b = document.createElement('button');
+    b.className ='exCard';
+    var t = document.createElement('b');
+    t.textContent = ex.name;
+    var d = document.createElement('span');
+    d.textContent = ex.desc;
+    b.appendChild(t);
+    b.appendChild(d);
+    b.addEventListener('click', function () {
+      var base = ex.file.replace(/\.py$/,'');
+      var name = ex.file, i = 2;
+      while (files.some(function (f) { return f.name === name; })) name = base +'_' + (i++) +'.py';
+      newFile(name, ex.code);
+      toast('فُتح المثال:' + ex.name);
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ================= Autocomplete ================= */
+var KEYWORDS = ('and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield True False None self print len range int str float list dict set tuple bool input open type isinstance enumerate zip map filter sum min max abs round sorted reversed any all next iter hasattr getattr setattr super object format append extend insert remove pop keys values items get split join strip replace upper lower startswith endswith find count index sort copy update add clear').split('');
+function pyHint(cmInstance) {
+  var cur = cmInstance.getCursor();
+  var token = cmInstance.getTokenAt(cur);
+  var word = token.string.slice(0, cur.ch - token.start);
+  var list = [];
+  if (word && /^[A-Za-z_][\w]*$/.test(word) && word.length >= 2) {
+    var seen = {};
+    var push = function (w) {
+      if (w.length > word.length && w.toLowerCase().indexOf(word.toLowerCase()) === 0 &&!seen[w]) {
+        seen[w] = 1;
+        list.push({ text: w, render: function (el, self, data) {
+          var sp = document.createElement('span');
+          sp.textContent = data.text;
+          el.appendChild(sp);
+        } });
+      }
+    };
+    KEYWORDS.forEach(push);
+    var docWords = cmInstance.getValue().match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || [];
+    docWords.forEach(push);
+    list = list.slice(0, 60);
+  }
+  return { list: list, from: { line: cur.line, ch: token.start }, to: cur };
+}
+
+/* ================= CodeMirror ================= */
+function initEditor() {
+  cm = CodeMirror($('#editorHost'), {
+    value: curFile().content,
+    mode:'python',
+    theme: settings.cmTheme,
+    lineNumbers: true,
+    styleActiveLine: true,
+    matchBrackets: true,
+    autoCloseBrackets: true,
+    indentUnit: 4,
+    tabSize: 4,
+    indentWithTabs: false,
+    lineWrapping: settings.wrap,
+    extraKeys: {
+'Ctrl-Enter': function () { run(); },
+'Cmd-Enter': function () { run(); },
+'Ctrl-S': function () { run(); },
+'Cmd-S': function () { run(); },
+'Ctrl-F':'findPersistent',
+'Cmd-F':'findPersistent',
+'Ctrl-H':'replace',
+'Ctrl-/':'toggleComment',
+'Cmd-/':'toggleComment',
+'Ctrl-Space': function (c) { CodeMirror.showHint(c, pyHint, { completeSingle: false }); },
+'Tab': function (c) {
+        if (c.somethingSelected()) c.indentSelection('add');
+        else c.replaceSelection('');
+      },
+'Shift-Tab': function (c) { c.indentSelection('subtract'); }
+    }
+  });
+  var saveTimer = null;
+  cm.on('change', function () {
+    updateStats();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      var f = curFile();
+      if (f) f.content = cm.getValue();
+      saveAll();
+    }, 600);
+  });
+  cm.on('inputRead', function (c, change) {
+    if (change && change.text && /^[\w]$/.test(change.text[0] ||'')) {
+      var cur = c.getCursor();
+      var token = c.getTokenAt(cur);
+      if (token.string.length >= 2 && token.type!=='string' && token.type!=='comment') {
+        CodeMirror.showHint(c, pyHint, { completeSingle: false });
+      }
+    }
+  });
+  cm.on('cursorActivity', function () {
+    var cur = cm.getCursor();
+    $('#cursorPos').textContent ='Ln' + (cur.line + 1) +', Col' + (cur.ch + 1);
+  });
+  updateStats();
+}
+function updateStats() {
+  var v = cm.getValue();
+  $('#fileStats').textContent = v.split('\n').length +' سطر •' + v.length +' حرف';
+}
+function applyFontSize() {
+  document.querySelectorAll('.CodeMirror').forEach(function (el) {
+    el.style.fontSize = settings.fontSize +'px';
+  });
+  cm.refresh();
+}
+
+/* ================= Panels ================= */
+function switchPanel(name) {
+  document.querySelectorAll('#panelNav button').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.p === name);
+  });
+  document.querySelectorAll('.panel').forEach(function (p) {
+    p.classList.toggle('active', p.id ==='panel-' + name);
+  });
+  if ($('#sidePane').classList.contains('hidden')) $('#sidePane').classList.remove('hidden');
+}
+
+/* ================= Share / IO ================= */
+function shareLink() {
+  var f = curFile();
+  f.content = cm.getValue();
+  var payload = JSON.stringify({ files: files, activeId: activeId });
+  var packed = LZString.compressToEncodedURIComponent(payload);
+  var url = location.origin + location.pathname +'#c=' + packed;
+  var done = function () { toast('نُسخ رابط المشاركة'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done, function () { prompt('انسخ الرابط:', url); });
+  } else {
+    prompt('انسخ الرابط:', url);
+  }
+}
+function loadFromHash() {
+  if (!location.hash || location.hash.indexOf('#c=')!== 0) return false;
+  try {
+    var packed = location.hash.slice(3);
+    var payload = JSON.parse(LZString.decompressFromEncodedURIComponent(packed));
+    if (payload && Array.isArray(payload.files) && payload.files.length) {
+      files = payload.files;
+      files.forEach(function (f) { uid = Math.max(uid, (f.id || 0) + 1); });
+      files.forEach(function (f, i) { if (!f.id) f.id = uid++; });
+      activeId = payload.activeId || files[0].id;
+      if (!files.some(function (f) { return f.id === activeId; })) activeId = files[0].id;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+function downloadActive() {
+  var f = curFile();
+  f.content = cm.getValue();
+  var blob = new Blob([f.content], { type:'text/x-python' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = f.name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('نُزّل' + f.name);
+}
+function uploadFiles(list) {
+  Array.prototype.forEach.call(list, function (file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var name = file.name.replace(/\.[^.]+$/,'') +'.py';
+      var base = name.replace(/\.py$/,''), i = 2;
+      while (files.some(function (f) { return f.name === name; })) name = base +'_' + (i++) +'.py';
+      newFile(name, String(reader.result ||''));
+    };
+    reader.readAsText(file);
+  });
+}
+
+/* ================= Theme / settings ================= */
+function applyUiTheme() {
+  document.body.classList.toggle('light', settings.ui ==='light');
+}
+function bindSettings() {
+  $('#uiThemeBtn').addEventListener('click', function () {
+    settings.ui = settings.ui ==='dark'?'light' :'dark';
+    applyUiTheme();
+    saveAll();
+  });
+  $('#themeSel').value = settings.cmTheme;
+  $('#themeSel').addEventListener('change', function () {
+    settings.cmTheme = this.value;
+    cm.setOption('theme', settings.cmTheme);
+    saveAll();
+  });
+  $('#fontPlus').addEventListener('click', function () {
+    settings.fontSize = Math.min(26, settings.fontSize + 1);
+    applyFontSize(); saveAll();
+  });
+  $('#fontMinus').addEventListener('click', function () {
+    settings.fontSize = Math.max(11, settings.fontSize - 1);
+    applyFontSize(); saveAll();
+  });
+  $('#wrapBtn').addEventListener('click', function () {
+    settings.wrap =!settings.wrap;
+    cm.setOption('lineWrapping', settings.wrap);
+    this.classList.toggle('on', settings.wrap);
+    saveAll();
+  });
+  $('#sideToggle').addEventListener('click', function () {
+    $('#sidePane').classList.toggle('hidden');
+  });
+}
+
+/* ================= Panel nav ================= */
+document.querySelectorAll('#panelNav button').forEach(function (b) {
+  b.addEventListener('click', function () { switchPanel(b.dataset.p); });
+});
+
+/* ================= Boot ================= */
+loadAll();
+var shared = loadFromHash();
+if (shared) {
+  saveAll();
+  history.replaceState(null,'', location.pathname);
+  setTimeout(function () { toast('تم تحميل الكود من رابط المشاركة'); }, 400);
+}
+initEditor();
+renderTabs();
+renderExamples();
+renderPkgs();
+bindSettings();
+applyUiTheme();
+applyFontSize();
+setEngine('idle','المحرك: لم يُحمَّل بعد (يُحمَّل عند أول تشغيل)');
+
+$('#runBtn').addEventListener('click', run);
+$('#stopBtn').addEventListener('click', stopRun);
+$('#shareBtn').addEventListener('click', shareLink);
+$('#dlBtn').addEventListener('click', downloadActive);
+$('#upBtn').addEventListener('click', function () { $('#fileInput').click(); });
+$('#fileInput').addEventListener('change', function () { uploadFiles(this.files); this.value =''; });
+$('#clearConsole').addEventListener('click', clearConsole);
+$('#copyConsole').addEventListener('click', function () {
+  var text = consoleEl.innerText;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('نُسخت المخرجات'); });
+});
+$('#pkgAdd').addEventListener('click', addPackages);
+$('#pkgInput').addEventListener('keydown', function (e) { if (e.key ==='Enter') addPackages(); });
+$('#stdinBox').addEventListener('input', saveAll);
+})();
+</script>
 </body>
 </html>
